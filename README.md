@@ -124,7 +124,7 @@ La aplicación fue construida con Streamlit e incluye:
 
 ## Dashboard publicado
 
-[Abrir el dashboard en Streamlit Community Cloud](https://dashboard-centrales-electricas-unad.streamlit.app/)
+[Abrir el dashboard en Streamlit Community Cloud](https://dashboard-centrales-electricas-unadgit-nxcjy4vwvmedugpsttcgex.streamlit.app/)
 
 ![Vista del dashboard publicado con métricas, filtros y tabla](assets/dashboard-publicado.png)
 
