@@ -1,4 +1,4 @@
-"""Dashboard de la Tarea 4 sobre el EDA auditado de la Tarea 3."""
+"""Dashboard sobre potencia y generación en la Global Power Plant Database."""
 
 from hashlib import sha256
 from io import BytesIO
@@ -99,14 +99,36 @@ def validacion(datos):
         "estos grupos. El registro tampoco permite atribuir la diferencia al combustible."
     )
     probabilidad = "p < 0,001" if prueba.pvalue < .001 else f"p = {numero(prueba.pvalue, 3)}"
-    st.caption(f"Prueba t de Welch de G3 sobre el registro completo, con filtros desactivados "
-               f"para esta sección. t = {numero(prueba.statistic, 4)} · {probabilidad}.")
+    with st.expander("Ver detalle técnico de la comparación"):
+        st.write(
+            "Se aplicó la prueba t de Welch sobre todos los registros solares y de carbón, "
+            "sin los filtros del panel. Este método compara los promedios de dos grupos sin "
+            "suponer que ambos varían de la misma manera."
+        )
+        st.code(
+            f"t = {numero(prueba.statistic, 4)}\n{probabilidad}\n"
+            f"Solar: n = {numero(len(solar), 0)}\nCarbón: n = {numero(len(carbon), 0)}",
+            language=None,
+        )
 
 
 def main():
-    st.set_page_config(page_title="Centrales eléctricas del mundo", layout="wide")
-    st.title("Centrales eléctricas del mundo")
-    st.write("Capacidad instalada y electricidad generada en la Global Power Plant Database.")
+    titulo = "Potencia y generación de las centrales eléctricas del mundo: Global Power Plant Database"
+    st.set_page_config(page_title=titulo, layout="wide")
+    st.title(titulo)
+    st.write(
+        "Explore cuántas centrales aparecen en el registro, cuánta potencia pueden entregar "
+        "y cuánta electricidad reportaron haber generado."
+    )
+    with st.expander("¿Qué significan MW, GWh y desviación estándar?"):
+        st.markdown(
+            "- **MW (megavatios):** miden la potencia instalada, es decir, la capacidad máxima "
+            "que una central puede entregar en un momento determinado.\n"
+            "- **GWh (gigavatios-hora):** miden la electricidad generada durante un período. "
+            "En este tablero se usan para mostrar la producción reportada durante un año.\n"
+            "- **Desviación estándar:** indica qué tan diferentes son las potencias de las "
+            "centrales seleccionadas. Un valor alto significa que hay centrales de tamaños muy variados."
+        )
     try:
         datos = cargar_datos()
     except (OSError, ValueError) as error:
@@ -140,7 +162,10 @@ def main():
     total.metric("Centrales registradas", numero(len(filtrados), 0))
     media.metric("Potencia media (MW)", numero(capacidad.mean()))
     dispersion_mw.metric("Desviación estándar (MW)", numero(capacidad.std(ddof=1)))
-    st.caption("La desviación estándar indica cuánto varía la potencia entre centrales. Requiere al menos dos registros.")
+    st.caption(
+        "La desviación estándar resume qué tan distintas son las potencias seleccionadas: "
+        "cuanto mayor es, más variados son los tamaños de las centrales. Requiere al menos dos registros."
+    )
     tabla = filtrados[["name", "country_long", COMBUSTIBLE, CAPACIDAD, GENERACION]].copy()
     tabla[COMBUSTIBLE] = tabla[COMBUSTIBLE].map(FUENTES)
     tabla.columns = ["Central", "País", "Fuente principal", "Potencia (MW)", "Generación 2017 (GWh)"]
@@ -150,24 +175,36 @@ def main():
     if filtrados.empty:
         st.info("No hay centrales para esta combinación de filtros.")
     else:
-        izquierda, derecha = st.columns(2)
-        with izquierda:
-            mostrar(barras(filtrados))
-        with derecha:
-            dispersion(filtrados)
+        mostrar(barras(filtrados))
+        st.caption(
+            "Este gráfico muestra cuántas centrales de cada fuente de energía cumplen los filtros seleccionados."
+        )
+        dispersion(filtrados)
+        st.caption(
+            "Cada punto representa una central: su posición permite comparar la potencia que puede entregar "
+            "con la electricidad que reportó en 2017."
+        )
         serie_anual(filtrados)
+        st.caption(
+            "La línea compara la electricidad media reportada por las mismas centrales con datos completos "
+            "durante los siete años."
+        )
 
     st.header("Validación estadística")
     validacion(datos)
 
     st.header("Hallazgos")
-    st.caption("Resultados del registro completo. Los gráficos de esta sección muestran ese mismo universo de referencia.")
+    st.caption("Resultados calculados con todas las centrales incluidas en la base de datos.")
     st.markdown((BASE / "narrativa.md").read_text(encoding="utf-8"))
-    izquierda, derecha = st.columns(2)
-    with izquierda:
-        mostrar(barras(datos))
-    with derecha:
-        dispersion(datos)
+    mostrar(barras(datos))
+    st.caption(
+        "La fuente solar es la más frecuente en el registro, aunque cantidad de centrales no equivale a potencia instalada."
+    )
+    dispersion(datos)
+    st.caption(
+        "Las centrales con mayor potencia instalada tienden a reportar más electricidad generada, "
+        "pero esta relación no demuestra por sí sola una causa."
+    )
     st.caption("[Fuente de datos: World Resources Institute — CC BY 4.0](https://github.com/wri/global-power-plant-database)")
 
 

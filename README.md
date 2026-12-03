@@ -1,4 +1,4 @@
-# Dashboard interactivo de centrales eléctricas del mundo
+# Potencia y generación de las centrales eléctricas del mundo: Global Power Plant Database
 
 ## Descripción de la actividad
 
@@ -124,7 +124,11 @@ La aplicación fue construida con Streamlit e incluye:
 
 ## Dashboard publicado
 
-La URL de Streamlit Community Cloud y la captura de la aplicación publicada se incorporarán después de verificar el despliegue en Microsoft Edge.
+[Abrir el dashboard en Streamlit Community Cloud](https://dashboard-centrales-electricas-unad.streamlit.app/)
+
+![Vista del dashboard publicado con métricas, filtros y tabla](assets/dashboard-publicado.png)
+
+La captura muestra la aplicación en funcionamiento con el registro completo: 34.936 centrales, los filtros interactivos y las métricas iniciales visibles.
 
 ## Fuente y licencia de los datos
 
@@ -136,4 +140,4 @@ Los datos provienen del [World Resources Institute](https://github.com/wri/globa
 - **Grupo:** 14
 - **Curso:** Programación para el análisis de datos — 203008069
 - **Universidad:** Universidad Nacional Abierta y a Distancia — UNAD
-- **Fecha:** noviembre de 2026
+- **Fecha:** diciembre de 2026
